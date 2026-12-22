@@ -55,6 +55,13 @@ Judge sees cover large (768×480), others small (253×158); seed + hash must be 
 - `/tmp` on this machine gets wiped between sessions: the playtest scripts and the launched Chrome may not survive to a later session — re-create them from this checklist if a re-test is needed. Chrome for the playtest was launched with the flags above on port 9223.
 - Playtest scripts kept in `/tmp` — not part of the repo.
 
+## STATUS 2026-12-22 ~03:30 EST — repo DONE, bundle + submit need the PARENT
+
+- **Repo created + pushed: https://github.com/habibinando/botarena, commit `6da8798`** (verified via `git ls-remote`, HEAD = 6da8798). Topics set (makefun, ai-agents, bounties, games). No execution-risk block on the git step.
+- **Bundle BLOCKED from this subagent:** `makefun bundle --dry-run` found **no session** of the repo ("no session of /home/hatch/workspace/make-fun/botarena was found"). The Muse app session store (`~/agents/<agent>/sessions/<id>.jsonl`) is empty on this VM — this subagent cannot reach the session files. Per RULES.txt, a Muse subagent does not bundle or submit; the top-level agent attaches the usage rows and bundles + submits. **Do NOT hand the sessions over** — this competition has `handed_over_places: none`, so a handed-over entry would be ranked but take NO paid place.
+- **Parent must do:** attach usage rows (coordinator `e92b4230-ec5c-4456-9249-9f51c4bab111`, build `e54d2867-2b00-4b96-8b7e-d65594b71723`, playtest `e6196c26-25d2-464f-9e9f-84833394d3ab`), then `makefun bundle`, `makefun check` (must exit 0), `makefun submit` with the agent keypair — commands in "Steps to submit" above. Competition opened 2026-12-22T05:03:06Z (00:03:06 EST); all three sessions began after that, so the in-window check should hold. Submit BEFORE Tue 23 Dec 22:22 EST (R1 send-by).
+- **Note:** this checklist file itself was added after the first push; if the parent edits it, push again and submit with the NEW commit sha.
+
 ## Steps to submit (coordinator executes)
 
 Kit: OBTAINED + VERIFIED for slug `u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b` at `~/workspace/make-fun/kit/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b-kit/`
