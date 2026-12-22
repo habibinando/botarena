@@ -1,0 +1,102 @@
+/* BotArena — dark arena, amber/teal accents, gradient sky. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  color: #eef3f6;
+  background:
+    radial-gradient(1100px 420px at 50% -80px, rgba(255, 176, 32, 0.28), transparent 60%),
+    radial-gradient(900px 500px at 85% 0%, rgba(45, 212, 191, 0.16), transparent 55%),
+    linear-gradient(180deg, #0b1220 0%, #0e1a2e 45%, #0a0f1c 100%);
+  min-height: 100vh;
+}
+#app { max-width: 1280px; margin: 0 auto; padding: 14px 18px 28px; }
+#top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.brand { display: flex; flex-direction: column; gap: 2px; }
+.logo { font-size: 34px; font-weight: 900; letter-spacing: 2px; color: #ffb020; text-shadow: 0 2px 18px rgba(255, 176, 32, 0.45); }
+.scope { font-size: 13px; color: #9fd8cf; }
+#tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab {
+  background: #16233a; color: #cfe3ee; border: 1px solid #2b3f5c; border-radius: 9px;
+  padding: 9px 13px; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.tab:hover { border-color: #ffb020; }
+.tab.active { background: #ffb020; color: #201400; border-color: #ffb020; }
+.panel { display: none; margin-top: 14px; background: rgba(13, 22, 38, 0.88); border: 1px solid #24344f; border-radius: 14px; padding: 16px 18px; }
+.panel.active { display: block; }
+h2 { margin: 4px 0 8px; color: #ffd166; }
+h3 { margin: 16px 0 8px; color: #7fe0d2; }
+.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0 12px; }
+.controls label { font-weight: 700; font-size: 14px; color: #cfe3ee; display: flex; gap: 6px; align-items: center; }
+select, input[type="number"], input[type="text"] {
+  background: #0d1828; color: #eef3f6; border: 1px solid #33507a; border-radius: 8px;
+  padding: 8px 10px; font-size: 15px;
+}
+button {
+  background: #1b2c47; color: #eef3f6; border: 1px solid #33507a; border-radius: 9px;
+  padding: 9px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+button:hover { border-color: #ffb020; }
+button.primary { background: #ffb020; color: #201400; border-color: #ffb020; }
+button.primary:hover { filter: brightness(1.08); }
+.muted { color: #8fa8bd; font-size: 13px; }
+.seed-hash {
+  display: flex; gap: 34px; flex-wrap: wrap; align-items: baseline;
+  background: linear-gradient(90deg, rgba(255, 176, 32, 0.16), rgba(45, 212, 191, 0.12));
+  border: 1px solid #3a4f6d; border-radius: 12px; padding: 10px 18px; margin: 8px 0 14px;
+}
+.seed-hash span { font-size: 20px; color: #b9cfe0; font-weight: 700; letter-spacing: 1px; }
+.seed-hash b { font-size: 52px; color: #ffd166; font-weight: 900; letter-spacing: 1px; margin-left: 8px; }
+.scoreboard { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 12px; margin: 10px 0; }
+.sb { border-radius: 12px; padding: 12px 16px; text-align: center; border: 1px solid #2b3f5c; }
+.sb.bot-a { background: linear-gradient(180deg, rgba(255, 176, 32, 0.22), rgba(255, 176, 32, 0.05)); }
+.sb.bot-b { background: linear-gradient(180deg, rgba(45, 212, 191, 0.22), rgba(45, 212, 191, 0.05)); }
+.sb.mid { background: #101c30; }
+.sb-name { font-size: 20px; font-weight: 800; }
+.sb-score { font-size: 56px; font-weight: 900; line-height: 1.05; color: #ffd166; }
+.sb-cap, .sb-wins { font-size: 14px; color: #b9cfe0; }
+.sb-leg { font-size: 18px; font-weight: 800; color: #7fe0d2; }
+.sb-result { font-size: 20px; font-weight: 800; margin: 6px 0; }
+.sb-rule { font-size: 12px; color: #8fa8bd; }
+.playback { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.play-note { font-size: 13px; color: #8fa8bd; }
+.order-detail { background: #0d1828; border: 1px solid #2b3f5c; border-left: 5px solid #ffb020; border-radius: 10px; padding: 12px 16px; font-size: 15px; line-height: 1.5; }
+.order-detail p { margin: 4px 0; }
+.order-detail .big { font-size: 19px; font-weight: 800; }
+.table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #24344f; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #0d1828; }
+th { background: #16233a; color: #ffd166; padding: 8px 7px; text-align: left; position: sticky; top: 0; }
+td { padding: 6px 7px; border-top: 1px solid #1d2c44; }
+tr.current td { background: rgba(255, 176, 32, 0.18); font-weight: 700; }
+tr.win-a td { border-left: 4px solid #ffb020; }
+tr.win-b td { border-left: 4px solid #2dd4bf; }
+tr.nobody td { color: #8fa8bd; }
+td.num, th.num { text-align: right; }
+.win-badge { font-weight: 800; }
+.win-badge.a { color: #ffb020; }
+.win-badge.b { color: #2dd4bf; }
+.progress { height: 14px; background: #16233a; border-radius: 8px; overflow: hidden; margin: 10px 0; }
+.progress div { height: 100%; width: 0%; background: linear-gradient(90deg, #ffb020, #2dd4bf); transition: width 0.15s; }
+.code, pre.code {
+  background: #0a1220; border: 1px solid #2b3f5c; border-radius: 10px; padding: 12px 14px;
+  font-family: Consolas, "Courier New", monospace; font-size: 13.5px; line-height: 1.55;
+  color: #c9f2e8; overflow-x: auto; white-space: pre-wrap;
+}
+code { background: #16233a; padding: 1px 6px; border-radius: 5px; font-size: 13px; color: #ffd166; }
+textarea {
+  width: 100%; background: #0a1220; color: #d7ffe9; border: 1px solid #33507a; border-radius: 10px;
+  padding: 10px 12px; font-family: Consolas, monospace; font-size: 13.5px; resize: vertical;
+}
+.dev-strip { margin-top: 18px; border: 1px dashed #3a4f6d; border-radius: 12px; padding: 12px 14px; background: rgba(45, 212, 191, 0.06); }
+#foot { margin-top: 16px; text-align: center; color: #7e96ab; font-size: 12.5px; }
+ul { line-height: 1.6; }
+.summary-cards { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.summary-card { flex: 1; min-width: 180px; background: #0d1828; border: 1px solid #2b3f5c; border-radius: 10px; padding: 10px 14px; }
+.summary-card .k { font-size: 12.5px; color: #8fa8bd; }
+.summary-card .v { font-size: 26px; font-weight: 900; color: #ffd166; }
+.summary-card .s { font-size: 13px; color: #b9cfe0; }
+@media (max-width: 760px) {
+  .scoreboard { grid-template-columns: 1fr; }
+  .seed-hash b { font-size: 40px; }
+  .logo { font-size: 27px; }
+}

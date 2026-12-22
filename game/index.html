@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — Duel Arena Bot Otonom</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <span class="logo">🤖 BOTARENA</span>
+      <span class="scope">5 bot · duel 30 pesanan × 2 leg · klasemen round-robin · banding versi · replay deterministik seed + hash</span>
+    </div>
+    <nav id="tabs" role="tablist">
+      <button class="tab active" data-tab="arena" role="tab">⚔️ Arena</button>
+      <button class="tab" data-tab="replay" role="tab">▶️ Replay</button>
+      <button class="tab" data-tab="leaderboard" role="tab">🏆 Klasemen</button>
+      <button class="tab" data-tab="compare" role="tab">⚖️ Banding Versi</button>
+      <button class="tab" data-tab="dev" role="tab">🧑‍💻 Pengembang</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ ARENA ============ -->
+    <section id="tab-arena" class="panel active">
+      <div class="controls">
+        <label>Kursi A <select id="arena-bot-a"></select></label>
+        <label>Kursi B <select id="arena-bot-b"></select></label>
+        <label>Seed <input id="arena-seed" type="number" value="20261222" min="0"></label>
+        <button id="arena-random-seed" title="Seed acak">🎲 Acak</button>
+        <button id="arena-new-duel" class="primary">▶ Duel Baru</button>
+      </div>
+      <div class="seed-hash" id="arena-seed-hash">
+        <span>SEED <b id="arena-seed-big">20261222</b></span>
+        <span>HASH LOG <b id="arena-hash-big">—</b></span>
+      </div>
+      <div class="scoreboard">
+        <div class="sb bot-a"><div class="sb-name" id="sb-name-a">Sprint</div><div class="sb-score" id="sb-score-a">0</div><div class="sb-cap" id="sb-cap-a">Kapasitas 24</div><div class="sb-wins" id="sb-wins-a">Menang 0 pesanan</div></div>
+        <div class="sb mid"><div class="sb-leg" id="sb-leg">LEG 1 · PESANAN 1/30</div><div class="sb-result" id="sb-result">Duel belum dimulai</div><div class="sb-rule">Bid terendah yang valid menang · Seri → kursi A menang · Bid valid: biaya &lt; bid ≤ plafon, kapasitas cukup</div></div>
+        <div class="sb bot-b"><div class="sb-name" id="sb-name-b">Marge</div><div class="sb-score" id="sb-score-b">0</div><div class="sb-cap" id="sb-cap-b">Kapasitas 24</div><div class="sb-wins" id="sb-wins-b">Menang 0 pesanan</div></div>
+      </div>
+      <div class="playback">
+        <button id="arena-play" class="primary">▶ Main</button>
+        <button id="arena-pause">⏸ Jeda</button>
+        <button id="arena-prev">◀ Mundur</button>
+        <button id="arena-next">Maju ▶</button>
+        <button id="arena-finish">⏭ Sampai Akhir</button>
+        <span class="play-note">Main / jeda / maju / mundur per pesanan — duel dimainkan pesanan demi pesanan.</span>
+      </div>
+      <div class="order-detail" id="arena-order-detail"><p>Pilih dua bot lalu tekan <b>Duel Baru</b>. Setiap pesanan menampilkan bid kedua bot, pemenang, dan alasannya.</p></div>
+      <h3>📜 Riwayat Pesanan <span class="muted" id="arena-progress"></span></h3>
+      <div class="table-wrap"><table id="arena-table">
+        <thead><tr><th>#</th><th>Leg</th><th>Ukuran</th><th>Plafon</th><th>Biaya</th><th>Bid A</th><th>Bid B</th><th>Pemenang</th><th>+Poin</th><th>Skor A–B</th><th>Kapasitas A–B</th><th>Alasan</th></tr></thead>
+        <tbody id="arena-tbody"><tr><td colspan="12" class="muted">Belum ada duel.</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <!-- ============ REPLAY ============ -->
+    <section id="tab-replay" class="panel">
+      <div class="controls">
+        <label>Kursi A <select id="replay-bot-a"></select></label>
+        <label>Kursi B <select id="replay-bot-b"></select></label>
+        <label>Seed <input id="replay-seed" type="number" value="20261222" min="0"></label>
+        <button id="replay-open" class="primary">▶ Buka Replay</button>
+      </div>
+      <div class="seed-hash" id="replay-seed-hash">
+        <span>SEED <b id="replay-seed-big">20261222</b></span>
+        <span>HASH LOG <b id="replay-hash-big">—</b></span>
+      </div>
+      <p class="muted">Replay dibuka dari seed + pasangan bot — log yang sama selalu dihasilkan (deterministik). Seed dan hash log ditampilkan besar agar tetap terbaca di screenshot.</p>
+      <div class="playback">
+        <button id="replay-prev">◀ Mundur</button>
+        <button id="replay-next">Maju ▶</button>
+        <button id="replay-first">⏮ Awal</button>
+        <button id="replay-last">⏭ Akhir</button>
+        <span class="play-note" id="replay-position">Belum ada replay.</span>
+      </div>
+      <div class="order-detail" id="replay-order-detail"><p>Buka replay untuk melihat kenapa tiap pesanan dimenangkan atau hilang.</p></div>
+      <h3>📜 Semua Pesanan (60 langkah: leg 1 + leg 2)</h3>
+      <div class="table-wrap"><table id="replay-table">
+        <thead><tr><th>#</th><th>Leg</th><th>Ukuran</th><th>Plafon</th><th>Biaya</th><th>Bid A</th><th>Bid B</th><th>Pemenang</th><th>+Poin</th><th>Skor A–B</th><th>Alasan</th></tr></thead>
+        <tbody id="replay-tbody"><tr><td colspan="11" class="muted">Belum ada replay.</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <!-- ============ LEADERBOARD ============ -->
+    <section id="tab-leaderboard" class="panel">
+      <div class="controls">
+        <button id="leaderboard-run" class="primary">🏆 Hitung Klasemen Round-Robin</button>
+        <span class="muted" id="leaderboard-status">Setiap pasangan bot bertanding 2 arah kursi × 3 seed (7, 42, 99) lewat engine duel asli — 60 duel, 3.600 pesanan.</span>
+      </div>
+      <div class="progress" id="leaderboard-progress" style="display:none"><div id="leaderboard-bar"></div></div>
+      <div class="table-wrap"><table id="leaderboard-table">
+        <thead><tr><th>#</th><th>Bot</th><th>Main</th><th>Menang</th><th>Seri</th><th>Kalah</th><th>Poin Liga (3/1/0)</th><th>Rerata Skor</th><th>Rerata Lawan</th></tr></thead>
+        <tbody id="leaderboard-tbody"><tr><td colspan="9" class="muted">Klasemen belum dihitung — tekan tombol di atas.</td></tr></tbody>
+      </table></div>
+      <p class="muted">Poin liga: 3 per menang, 1 per seri, 0 per kalah. Rerata skor = total poin duel dibagi jumlah duel.</p>
+    </section>
+
+    <!-- ============ COMPARE ============ -->
+    <section id="tab-compare" class="panel">
+      <div class="controls">
+        <label>Versi X <select id="compare-x"></select></label>
+        <label>Versi Y <select id="compare-y"></select></label>
+        <label>Lawan <span class="muted">Sprint · Marge · Zufall-fix</span></label>
+        <button id="compare-run" class="primary">⚖️ Bandingkan Versi</button>
+      </div>
+      <p class="muted">Kedua versi melawan 3 lawan yang sama pada seed yang sama (101, 202, 303) — 9 duel per versi. Tabel di bawah mendaftar tiap pesanan yang hasilnya berubah.</p>
+      <div id="compare-summary"></div>
+      <h3>🔀 Pesanan yang Berubah Hasilnya <span class="muted" id="compare-count"></span></h3>
+      <div class="table-wrap"><table id="compare-table">
+        <thead><tr><th>Seed</th><th>Lawan</th><th>Leg</th><th>Pesanan</th><th>Ukuran</th><th>Plafon</th><th>Bid Lama</th><th>Bid Baru</th><th>Pemenang Lama</th><th>Pemenang Baru</th><th>Poin Lama → Baru</th></tr></thead>
+        <tbody id="compare-tbody"><tr><td colspan="11" class="muted">Belum ada perbandingan — tekan tombol di atas.</td></tr></tbody>
+      </table></div>
+      <div class="dev-strip">
+        <h3>🧑‍💻 Pengembang — ringkas</h3>
+        <p>Bot = fungsi <code>bidBot(state)</code> → bid bilangan bulat atau <code>null</code> (pass). State terlihat: <code>size, ceiling, cost, capacity, ordersLeft, orderIndex, leg, seed, botName</code>. Lihat tab <b>Pengembang</b> untuk dokumen lengkap, kotak tambah-bot, dan export/import JSON log duel.</p>
+        <div class="controls">
+          <button id="compare-export" class="primary">⬇ Export Log Duel (JSON)</button>
+          <button id="compare-copy-hash">📋 Salin Seed + Hash</button>
+          <span class="muted" id="compare-export-note"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DEV ============ -->
+    <section id="tab-dev" class="panel">
+      <h2>🧑‍💻 Halaman Pengembang — Antarmuka Bot</h2>
+      <p>Bot adalah fungsi JavaScript yang menerima state yang terlihat dan mengembalikan satu bid tersembunyi (bilangan bulat) atau <code>null</code> untuk pass. Bot <b>tidak pernah</b> melihat kapasitas lawan, bid lawan, atau pesanan berikutnya.</p>
+      <pre class="code" id="dev-interface">function bidBot(state) {
+  // state = { size, ceiling, cost, capacity, ordersLeft,
+  //           orderIndex, leg, seed, botName }
+  //   size       — ukuran pesanan ini (1..5 unit kapasitas)
+  //   ceiling    — plafon harga pesanan ini (8..28 poin)
+  //   cost       — biaya bot untuk pesanan ini: 3 x size
+  //   capacity   — sisa kapasitas bot sendiri (24 di awal tiap leg)
+  //   ordersLeft — pesanan tersisa di leg ini, termasuk yang ini
+  //   orderIndex — nomor pesanan 0..29 di leg ini
+  //   leg        — 1 atau 2 (leg 2 kursi ditukar)
+  //   seed       — seed duel (untuk acak tersegel milik bot)
+  //   botName    — nama bot sendiri
+  // return: bilangan bulat (bid) atau null (pass)
+  if (state.cost + 1 > state.ceiling) return null;
+  return state.cost + 1; // contoh: bid terendah yang valid
+}</pre>
+      <h3>Aturan validitas bid</h3>
+      <ul>
+        <li>Bid valid hanya jika <b>biaya &lt; bid ≤ plafon</b> dan <b>kapasitas ≥ ukuran</b>. Selain itu bid tidak valid (alasan dicatat di log/replay).</li>
+        <li>Bid valid terendah menang. Seri → <b>kursi A</b> menang (prioritas kursi tetap).</li>
+        <li>Pemenang membayar kapasitas (<code>kapasitas −= ukuran</code>) dan mendapat <code>bid − biaya</code> poin.</li>
+        <li>Pesanan tanpa bid valid tidak jatuh ke siapa pun. Duel = 30 pesanan × 2 leg (kursi ditukar), skor total tertinggi menang, seri = draw.</li>
+      </ul>
+      <h3>➕ Tambah Bot Sendiri</h3>
+      <p class="muted">Tempel fungsi bot (harus bernama <code>bidBot</code> atau berupa <code>function bidBot(state) { ... }</code>), beri nama, lalu daftarkan — bot baru langsung bisa dipakai di Arena dan Replay.</p>
+      <div class="controls">
+        <label>Nama bot <input id="dev-bot-name" type="text" value="BotSaya" maxlength="24"></label>
+        <button id="dev-add-bot" class="primary">➕ Daftarkan Bot</button>
+        <span class="muted" id="dev-add-note"></span>
+      </div>
+      <textarea id="dev-bot-code" rows="9" spellcheck="false">function bidBot(state) {
+  // Contoh: bid tengah antara biaya dan plafon
+  if (state.cost + 2 > state.ceiling) return null;
+  if (state.capacity < state.size) return null;
+  return state.cost + 2;
+}</textarea>
+      <h3>📦 Export / Import Log Duel (JSON)</h3>
+      <p class="muted">Export log duel Arena yang sedang berjalan (atau duel terakhir). Import menempel log JSON dan memeriksa ulang hash-nya — log yang diubah akan ketahuan.</p>
+      <div class="controls">
+        <button id="dev-export" class="primary">⬇ Download Log Duel (JSON)</button>
+        <button id="dev-copy-export">📋 Salin JSON Log</button>
+        <button id="dev-import">⬆ Import Log dari Kotak di Bawah</button>
+        <span class="muted" id="dev-io-note"></span>
+      </div>
+      <textarea id="dev-io-box" rows="8" spellcheck="false" placeholder="Tempel JSON log duel di sini untuk import…"></textarea>
+      <h3>🤖 Bot Bawaan (5)</h3>
+      <div class="table-wrap"><table id="dev-bots-table">
+        <thead><tr><th>Bot</th><th>Strategi</th></tr></thead>
+        <tbody id="dev-bots-tbody"></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <footer id="foot">BOTARENA — arena duel bot otonom · 30 pesanan × 2 leg · seed + hash log deterministik · offline, tanpa unduhan · 5 bot bawaan: Sprint, Marge, Taktik, Taktik v2, Zufall-fix</footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
